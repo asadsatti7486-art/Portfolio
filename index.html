@@ -1,0 +1,1523 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portfolio & Linked Backend CMS</title>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Portfolio content is managed in Google Sheets. Hide the old local-only admin panel. */
+    #mode-switcher, #backend-view, [onclick="switchView('backend')"] { display: none !important; }
+  </style>
+
+</head>
+<body class="font-sans antialiased transition-colors duration-300 selection:bg-indigo-500 selection:text-white">
+
+  <!-- Top Navigation Bar -->
+  <header id="navbar" class="sticky top-0 z-40 border-b backdrop-blur-md transition-colors duration-300">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16">
+        <!-- Brand / Name -->
+        <a href="#hero" onclick="switchView('frontend')" class="flex items-center gap-2.5 group">
+          <div id="brand-badge" class="w-9 h-9 rounded-xl flex items-center justify-center font-bold text-white shadow-sm transition-transform group-hover:scale-105">
+            A
+          </div>
+          <span id="nav-brand-name" class="font-bold text-lg tracking-tight">Alex Mercer</span>
+        </a>
+
+        <!-- Desktop Navigation Links (Only visible in Frontend Mode) -->
+        <nav id="frontend-nav-links" class="hidden md:flex items-center gap-6 text-sm font-medium">
+          <a href="#summary" class="hover:opacity-75 transition-opacity">Summary</a>
+          <a href="#experience" class="hover:opacity-75 transition-opacity">Experience</a>
+          <a href="#softwares" class="hover:opacity-75 transition-opacity">Softwares</a>
+          <a href="#projects" class="hover:opacity-75 transition-opacity">Projects</a>
+          <a href="#portfolio" class="hover:opacity-75 transition-opacity">Portfolio</a>
+          <a href="#contact" class="hover:opacity-75 transition-opacity">Contact</a>
+        </nav>
+
+        <!-- Right Controls: Theme Switcher & Frontend/Backend Mode Toggle -->
+        <div class="flex items-center gap-2 sm:gap-3">
+          <!-- Quick Theme Selector -->
+          <div class="relative">
+            <select id="quick-theme-select" aria-label="Select Theme" onchange="changeTheme(this.value)"
+              class="text-xs sm:text-sm rounded-xl px-2.5 py-2 border font-medium cursor-pointer focus:outline-none focus:ring-2 transition-all">
+              <option value="light">☀️ Clean Light</option>
+              <option value="dark">🌙 Midnight Dark</option>
+              <option value="emerald">🌿 Emerald Slate</option>
+              <option value="royal">💎 Royal Blue</option>
+            </select>
+          </div>
+
+          <!-- Segmented Toggle: Live Portfolio vs Backend Admin -->
+          <div id="mode-switcher" class="flex items-center p-1 rounded-xl border text-xs sm:text-sm font-semibold">
+            <button id="btn-mode-frontend" onclick="switchView('frontend')"
+              class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-all">
+              <i data-lucide="layout" class="w-4 h-4"></i>
+              <span class="hidden sm:inline">Live Portfolio</span>
+              <span class="sm:hidden">Live</span>
+            </button>
+            <button id="btn-mode-backend" onclick="switchView('backend')"
+              class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-all relative">
+              <i data-lucide="database" class="w-4 h-4"></i>
+              <span class="hidden sm:inline">Backend Admin</span>
+              <span class="sm:hidden">Admin</span>
+              <span id="unread-badge" class="hidden ml-1 px-1.5 py-0.2 text-[10px] font-bold rounded-full bg-rose-500 text-white">0</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 1: LIVE FRONTEND PORTFOLIO                                       -->
+  <!-- ===================================================================== -->
+  <main id="frontend-view" class="transition-opacity duration-300">
+
+    <!-- 2. NAME & HERO SECTION -->
+    <section id="hero" class="py-16 sm:py-24 px-4 sm:px-6 lg:px-8 border-b">
+      <div class="max-w-7xl mx-auto flex flex-col lg:flex-row items-center justify-between gap-12">
+        <div class="max-w-2xl text-center lg:text-left">
+          <div id="hero-pill" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold mb-6 border">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            <span id="hero-availability">Available for New Opportunities</span>
+          </div>
+          <h1 id="hero-name" class="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-tight mb-4">
+            Alex Mercer
+          </h1>
+          <h2 id="hero-role" class="text-xl sm:text-2xl font-semibold mb-5 opacity-90">
+            Full-Stack Product Engineer & Systems Architect
+          </h2>
+          <p id="hero-tagline" class="text-base sm:text-lg opacity-80 leading-relaxed mb-8">
+            Building scalable web platforms, intuitive digital products, and streamlined operational workflows from concept to deployment.
+          </p>
+          <div class="flex flex-wrap items-center justify-center lg:justify-start gap-4">
+            <a href="#contact" id="hero-cta-primary" class="px-6 py-3.5 rounded-xl font-semibold text-white shadow-lg hover:opacity-95 transition-all flex items-center gap-2">
+              <i data-lucide="send" class="w-4 h-4"></i>
+              Get in Touch
+            </a>
+            <a href="#portfolio" id="hero-cta-secondary" class="px-6 py-3.5 rounded-xl font-semibold border hover:opacity-80 transition-all flex items-center gap-2">
+              <i data-lucide="briefcase" class="w-4 h-4"></i>
+              View Portfolio
+            </a>
+            <button onclick="switchView('backend')" class="px-4 py-3.5 rounded-xl text-sm font-medium opacity-75 hover:opacity-100 underline underline-offset-4 transition-opacity">
+              Edit in Backend →
+            </button>
+          </div>
+        </div>
+
+        <!-- Hero Visual Card -->
+        <div class="w-full max-w-md">
+          <div id="hero-card" class="rounded-3xl p-6 sm:p-8 border shadow-xl relative overflow-hidden">
+            <div class="flex items-center gap-4 mb-6">
+              <img id="hero-avatar" src="https://placehold.co/160x160/4f46e5/ffffff?text=AM"
+                onerror="this.src='https://placehold.co/160x160/4f46e5/ffffff?text=Profile'"
+                alt="Profile Avatar" class="w-20 h-20 rounded-2xl object-cover border-2 shadow-md" />
+              <div>
+                <p id="hero-location" class="text-xs font-medium opacity-70 flex items-center gap-1 mb-1">
+                  <i data-lucide="map-pin" class="w-3.5 h-3.5"></i> Islamabad / Remote
+                </p>
+                <h3 id="hero-card-name" class="font-bold text-lg">Alex Mercer</h3>
+                <p id="hero-card-exp-years" class="text-xs font-semibold opacity-80">6+ Years Experience</p>
+              </div>
+            </div>
+            <div class="grid grid-cols-3 gap-3 text-center pt-4 border-t">
+              <div class="p-3 rounded-2xl bg-black/5 dark:bg-white/5">
+                <div id="stat-projects" class="text-xl font-extrabold">4</div>
+                <div class="text-[11px] opacity-70 font-medium">Projects</div>
+              </div>
+              <div class="p-3 rounded-2xl bg-black/5 dark:bg-white/5">
+                <div id="stat-softwares" class="text-xl font-extrabold">8</div>
+                <div class="text-[11px] opacity-70 font-medium">Softwares</div>
+              </div>
+              <div class="p-3 rounded-2xl bg-black/5 dark:bg-white/5">
+                <div id="stat-portfolio" class="text-xl font-extrabold">6</div>
+                <div class="text-[11px] opacity-70 font-medium">Showcase</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. SUMMARY SECTION -->
+    <section id="summary" class="py-16 sm:py-20 px-4 sm:px-6 lg:px-8 border-b">
+      <div class="max-w-7xl mx-auto">
+        <div class="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-4">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider opacity-70">01 / Overview</span>
+            <h2 class="text-3xl font-extrabold tracking-tight mt-1">Professional Summary</h2>
+          </div>
+        </div>
+        <div id="summary-card" class="rounded-3xl p-6 sm:p-10 border shadow-sm">
+          <p id="summary-text" class="text-base sm:text-lg leading-relaxed opacity-90 whitespace-pre-line mb-8"></p>
+          <div id="summary-highlights" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. EXPERIENCE SECTION -->
+    <section id="experience" class="py-16 sm:py-20 px-4 sm:px-6 lg:px-8 border-b">
+      <div class="max-w-7xl mx-auto">
+        <div class="mb-12">
+          <span class="text-xs font-bold uppercase tracking-wider opacity-70">02 / Career Path</span>
+          <h2 class="text-3xl font-extrabold tracking-tight mt-1">Work Experience</h2>
+        </div>
+        <div id="experience-list" class="space-y-6"></div>
+      </div>
+    </section>
+
+    <!-- 6. SOFTWARES SECTION -->
+    <section id="softwares" class="py-16 sm:py-20 px-4 sm:px-6 lg:px-8 border-b">
+      <div class="max-w-7xl mx-auto">
+        <div class="mb-12">
+          <span class="text-xs font-bold uppercase tracking-wider opacity-70">03 / Toolkit & Stack</span>
+          <h2 class="text-3xl font-extrabold tracking-tight mt-1">Softwares & Technologies</h2>
+        </div>
+        <div id="softwares-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5"></div>
+      </div>
+    </section>
+
+    <!-- 7. PROJECTS SECTION -->
+    <section id="projects" class="py-16 sm:py-20 px-4 sm:px-6 lg:px-8 border-b">
+      <div class="max-w-7xl mx-auto">
+        <div class="mb-12">
+          <span class="text-xs font-bold uppercase tracking-wider opacity-70">04 / Engineering & Builds</span>
+          <h2 class="text-3xl font-extrabold tracking-tight mt-1">Featured Projects</h2>
+        </div>
+        <div id="projects-grid" class="grid grid-cols-1 md:grid-cols-2 gap-8"></div>
+      </div>
+    </section>
+
+    <!-- 4. PORTFOLIO SHOWCASE GALLERY -->
+    <section id="portfolio" class="py-16 sm:py-20 px-4 sm:px-6 lg:px-8 border-b">
+      <div class="max-w-7xl mx-auto">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-10 gap-4">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider opacity-70">05 / Visual Gallery</span>
+            <h2 class="text-3xl font-extrabold tracking-tight mt-1">Portfolio Showcase</h2>
+          </div>
+          <!-- Category Filter Pills -->
+          <div id="portfolio-filters" class="flex flex-wrap gap-2"></div>
+        </div>
+        <div id="portfolio-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+      </div>
+    </section>
+
+    <!-- 5. CONTACT US SECTION -->
+    <section id="contact" class="py-16 sm:py-20 px-4 sm:px-6 lg:px-8">
+      <div class="max-w-7xl mx-auto">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+          <!-- Contact Info -->
+          <div class="lg:col-span-5 space-y-6">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider opacity-70">06 / Let's Connect</span>
+              <h2 class="text-3xl font-extrabold tracking-tight mt-1">Contact Us</h2>
+              <p class="mt-3 opacity-80 leading-relaxed">
+                Have a project in mind, a question, or want to collaborate? Send a message directly—it goes straight to the linked Backend Admin Inbox!
+              </p>
+            </div>
+            <div id="contact-details-card" class="rounded-3xl p-6 border space-y-4">
+              <div class="flex items-center gap-3.5">
+                <div class="w-10 h-10 rounded-xl flex items-center justify-center bg-indigo-500/10 text-indigo-500">
+                  <i data-lucide="mail" class="w-5 h-5"></i>
+                </div>
+                <div>
+                  <div class="text-xs opacity-60 font-medium">Email Address</div>
+                  <div id="contact-display-email" class="font-semibold text-sm">alex.mercer@example.com</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-3.5">
+                <div class="w-10 h-10 rounded-xl flex items-center justify-center bg-emerald-500/10 text-emerald-500">
+                  <i data-lucide="phone" class="w-5 h-5"></i>
+                </div>
+                <div>
+                  <div class="text-xs opacity-60 font-medium">Phone / WhatsApp</div>
+                  <div id="contact-display-phone" class="font-semibold text-sm">+92 300 1234567</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-3.5">
+                <div class="w-10 h-10 rounded-xl flex items-center justify-center bg-amber-500/10 text-amber-500">
+                  <i data-lucide="map-pin" class="w-5 h-5"></i>
+                </div>
+                <div>
+                  <div class="text-xs opacity-60 font-medium">Location</div>
+                  <div id="contact-display-location" class="font-semibold text-sm">Islamabad, Pakistan</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Contact Form -->
+          <div class="lg:col-span-7">
+            <form id="contact-form" onsubmit="handleContactSubmit(event)" class="rounded-3xl p-6 sm:p-8 border shadow-sm space-y-5">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <div>
+                  <label class="block text-xs font-semibold uppercase tracking-wider mb-2 opacity-80">Your Name *</label>
+                  <input type="text" id="contact-name" required placeholder="John Doe"
+                    class="w-full px-4 py-3 rounded-xl border text-sm focus:outline-none focus:ring-2 transition-all bg-transparent" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold uppercase tracking-wider mb-2 opacity-80">Email Address *</label>
+                  <input type="email" id="contact-email" required placeholder="john@company.com"
+                    class="w-full px-4 py-3 rounded-xl border text-sm focus:outline-none focus:ring-2 transition-all bg-transparent" />
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold uppercase tracking-wider mb-2 opacity-80">Subject *</label>
+                <input type="text" id="contact-subject" required placeholder="Project Inquiry / Consultation"
+                  class="w-full px-4 py-3 rounded-xl border text-sm focus:outline-none focus:ring-2 transition-all bg-transparent" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold uppercase tracking-wider mb-2 opacity-80">Message *</label>
+                <textarea id="contact-message" rows="4" required placeholder="Tell me about your goals, timeline, and budget..."
+                  class="w-full px-4 py-3 rounded-xl border text-sm focus:outline-none focus:ring-2 transition-all bg-transparent"></textarea>
+              </div>
+              <div class="flex flex-wrap items-center justify-between gap-4 pt-2">
+                <span class="text-xs opacity-65 flex items-center gap-1.5">
+                  <i data-lucide="shield-check" class="w-4 h-4 text-emerald-500"></i>
+                  Stored live in Backend Inbox
+                </span>
+                <button type="submit" id="contact-submit-btn"
+                  class="px-7 py-3.5 rounded-xl font-semibold text-white shadow-md hover:opacity-95 transition-all flex items-center gap-2">
+                  <i data-lucide="send" class="w-4 h-4"></i>
+                  Send Message
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="py-8 px-4 border-t text-center text-xs opacity-70">
+      <p>© <span id="footer-year">2026</span> <span id="footer-name">Alex Mercer</span>. Powered by Linked Client-Side Backend CMS.</p>
+    </footer>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 2: LINKED BACKEND ADMIN DASHBOARD (CMS)                          -->
+  <!-- ===================================================================== -->
+  <section id="backend-view" class="hidden min-h-[calc(100vh-4rem)] py-8 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-7xl mx-auto">
+      <!-- Admin Header Banner -->
+      <div class="rounded-3xl p-6 sm:p-8 border mb-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6 shadow-sm">
+        <div>
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-indigo-500/10 text-indigo-500 mb-2">
+            <i data-lucide="cpu" class="w-3.5 h-3.5"></i> Real-Time Linked Backend
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Portfolio Content Management System</h1>
+          <p class="text-sm opacity-75 mt-1">All changes save automatically to your browser's database and immediately update the Live Portfolio.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-3">
+          <button onclick="exportDataJSON()" class="px-4 py-2.5 rounded-xl border text-xs sm:text-sm font-semibold hover:opacity-80 transition-all flex items-center gap-2">
+            <i data-lucide="download" class="w-4 h-4"></i> Export JSON
+          </button>
+          <label class="px-4 py-2.5 rounded-xl border text-xs sm:text-sm font-semibold hover:opacity-80 transition-all flex items-center gap-2 cursor-pointer">
+            <i data-lucide="upload" class="w-4 h-4"></i> Import JSON
+            <input type="file" accept=".json" onchange="importDataJSON(event)" class="hidden" />
+          </label>
+          <button onclick="openResetModal()" class="px-4 py-2.5 rounded-xl bg-rose-500/10 text-rose-500 border border-rose-500/20 text-xs sm:text-sm font-semibold hover:bg-rose-500 hover:text-white transition-all flex items-center gap-2">
+            <i data-lucide="rotate-ccw" class="w-4 h-4"></i> Reset Demo
+          </button>
+        </div>
+      </div>
+
+      <!-- Admin Layout: Sidebar Tabs + Content Editor -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        <!-- Sidebar Navigation -->
+        <aside class="lg:col-span-3">
+          <div class="rounded-3xl p-3 border space-y-1 sticky top-24">
+            <button onclick="switchAdminTab('general')" id="tab-btn-general" class="admin-tab-btn w-full flex items-center justify-between px-4 py-3 rounded-2xl text-sm font-semibold transition-all">
+              <span class="flex items-center gap-2.5"><i data-lucide="palette" class="w-4 h-4"></i> 1. Theme & Name</span>
+            </button>
+            <button onclick="switchAdminTab('summary')" id="tab-btn-summary" class="admin-tab-btn w-full flex items-center justify-between px-4 py-3 rounded-2xl text-sm font-semibold transition-all">
+              <span class="flex items-center gap-2.5"><i data-lucide="file-text" class="w-4 h-4"></i> 2. Summary</span>
+            </button>
+            <button onclick="switchAdminTab('experience')" id="tab-btn-experience" class="admin-tab-btn w-full flex items-center justify-between px-4 py-3 rounded-2xl text-sm font-semibold transition-all">
+              <span class="flex items-center gap-2.5"><i data-lucide="briefcase" class="w-4 h-4"></i> 3. Experience</span>
+              <span id="count-badge-exp" class="text-xs px-2 py-0.5 rounded-full bg-black/10 dark:bg-white/10">0</span>
+            </button>
+            <button onclick="switchAdminTab('softwares')" id="tab-btn-softwares" class="admin-tab-btn w-full flex items-center justify-between px-4 py-3 rounded-2xl text-sm font-semibold transition-all">
+              <span class="flex items-center gap-2.5"><i data-lucide="wrench" class="w-4 h-4"></i> 4. Softwares</span>
+              <span id="count-badge-soft" class="text-xs px-2 py-0.5 rounded-full bg-black/10 dark:bg-white/10">0</span>
+            </button>
+            <button onclick="switchAdminTab('projects')" id="tab-btn-projects" class="admin-tab-btn w-full flex items-center justify-between px-4 py-3 rounded-2xl text-sm font-semibold transition-all">
+              <span class="flex items-center gap-2.5"><i data-lucide="folder-git-2" class="w-4 h-4"></i> 5. Projects</span>
+              <span id="count-badge-proj" class="text-xs px-2 py-0.5 rounded-full bg-black/10 dark:bg-white/10">0</span>
+            </button>
+            <button onclick="switchAdminTab('portfolio')" id="tab-btn-portfolio" class="admin-tab-btn w-full flex items-center justify-between px-4 py-3 rounded-2xl text-sm font-semibold transition-all">
+              <span class="flex items-center gap-2.5"><i data-lucide="image" class="w-4 h-4"></i> 6. Portfolio</span>
+              <span id="count-badge-port" class="text-xs px-2 py-0.5 rounded-full bg-black/10 dark:bg-white/10">0</span>
+            </button>
+            <button onclick="switchAdminTab('inbox')" id="tab-btn-inbox" class="admin-tab-btn w-full flex items-center justify-between px-4 py-3 rounded-2xl text-sm font-semibold transition-all">
+              <span class="flex items-center gap-2.5"><i data-lucide="inbox" class="w-4 h-4"></i> 7. Contact Inbox</span>
+              <span id="count-badge-inbox" class="text-xs px-2 py-0.5 rounded-full bg-rose-500 text-white">0</span>
+            </button>
+          </div>
+        </aside>
+
+        <!-- Main Admin Editor Panels -->
+        <div class="lg:col-span-9">
+
+          <!-- TAB 1: THEME, NAME & CONTACT INFO -->
+          <div id="admin-panel-general" class="admin-panel rounded-3xl p-6 sm:p-8 border space-y-8">
+            <div>
+              <h2 class="text-xl font-bold mb-1">Theme Customization</h2>
+              <p class="text-xs opacity-70 mb-4">Choose the visual theme for your entire portfolio.</p>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <button type="button" onclick="changeTheme('light')" class="theme-card-btn p-4 rounded-2xl border text-left transition-all hover:scale-[1.02]" data-theme-choice="light">
+                  <div class="w-full h-8 rounded-lg bg-slate-100 border border-slate-300 mb-2 flex items-center px-2 gap-1">
+                    <span class="w-2.5 h-2.5 rounded-full bg-indigo-600"></span>
+                    <span class="w-8 h-1.5 rounded bg-slate-400"></span>
+                  </div>
+                  <div class="font-bold text-sm">Clean Light</div>
+                  <div class="text-[11px] opacity-70">Crisp & Minimal</div>
+                </button>
+                <button type="button" onclick="changeTheme('dark')" class="theme-card-btn p-4 rounded-2xl border text-left transition-all hover:scale-[1.02]" data-theme-choice="dark">
+                  <div class="w-full h-8 rounded-lg bg-slate-900 border border-slate-700 mb-2 flex items-center px-2 gap-1">
+                    <span class="w-2.5 h-2.5 rounded-full bg-indigo-400"></span>
+                    <span class="w-8 h-1.5 rounded bg-slate-500"></span>
+                  </div>
+                  <div class="font-bold text-sm">Midnight Dark</div>
+                  <div class="text-[11px] opacity-70">Sleek & Modern</div>
+                </button>
+                <button type="button" onclick="changeTheme('emerald')" class="theme-card-btn p-4 rounded-2xl border text-left transition-all hover:scale-[1.02]" data-theme-choice="emerald">
+                  <div class="w-full h-8 rounded-lg bg-emerald-950 border border-emerald-800 mb-2 flex items-center px-2 gap-1">
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                    <span class="w-8 h-1.5 rounded bg-emerald-600"></span>
+                  </div>
+                  <div class="font-bold text-sm">Emerald Slate</div>
+                  <div class="text-[11px] opacity-70">Executive Forest</div>
+                </button>
+                <button type="button" onclick="changeTheme('royal')" class="theme-card-btn p-4 rounded-2xl border text-left transition-all hover:scale-[1.02]" data-theme-choice="royal">
+                  <div class="w-full h-8 rounded-lg bg-blue-950 border border-blue-800 mb-2 flex items-center px-2 gap-1">
+                    <span class="w-2.5 h-2.5 rounded-full bg-sky-400"></span>
+                    <span class="w-8 h-1.5 rounded bg-blue-500"></span>
+                  </div>
+                  <div class="font-bold text-sm">Royal Blue</div>
+                  <div class="text-[11px] opacity-70">Deep Oceanic</div>
+                </button>
+              </div>
+            </div>
+
+            <hr class="opacity-20" />
+
+            <div>
+              <h2 class="text-xl font-bold mb-1">Identity & Hero Details</h2>
+              <p class="text-xs opacity-70 mb-5">Update your name, headline, avatar, and direct contact details.</p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <div>
+                  <label class="block text-xs font-semibold uppercase mb-1.5 opacity-80">Full Name</label>
+                  <input type="text" id="edit-name" oninput="updateProfileField('name', this.value)"
+                    class="w-full px-4 py-2.5 rounded-xl border text-sm bg-transparent" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold uppercase mb-1.5 opacity-80">Professional Role / Title</label>
+                  <input type="text" id="edit-role" oninput="updateProfileField('role', this.value)"
+                    class="w-full px-4 py-2.5 rounded-xl border text-sm bg-transparent" />
+                </div>
+                <div class="sm:col-span-2">
+                  <label class="block text-xs font-semibold uppercase mb-1.5 opacity-80">Hero Tagline</label>
+                  <input type="text" id="edit-tagline" oninput="updateProfileField('tagline', this.value)"
+                    class="w-full px-4 py-2.5 rounded-xl border text-sm bg-transparent" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold uppercase mb-1.5 opacity-80">Availability Status</label>
+                  <input type="text" id="edit-availability" oninput="updateProfileField('availability', this.value)"
+                    class="w-full px-4 py-2.5 rounded-xl border text-sm bg-transparent" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold uppercase mb-1.5 opacity-80">Years of Experience Label</label>
+                  <input type="text" id="edit-expYears" oninput="updateProfileField('expYears', this.value)"
+                    class="w-full px-4 py-2.5 rounded-xl border text-sm bg-transparent" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold uppercase mb-1.5 opacity-80">Avatar Image URL</label>
+                  <input type="url" id="edit-avatar" oninput="updateProfileField('avatar', this.value)"
+                    class="w-full px-4 py-2.5 rounded-xl border text-sm bg-transparent" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold uppercase mb-1.5 opacity-80">Location</label>
+                  <input type="text" id="edit-location" oninput="updateProfileField('location', this.value)"
+                    class="w-full px-4 py-2.5 rounded-xl border text-sm bg-transparent" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold uppercase mb-1.5 opacity-80">Public Email</label>
+                  <input type="email" id="edit-email" oninput="updateProfileField('email', this.value)"
+                    class="w-full px-4 py-2.5 rounded-xl border text-sm bg-transparent" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold uppercase mb-1.5 opacity-80">Public Phone</label>
+                  <input type="text" id="edit-phone" oninput="updateProfileField('phone', this.value)"
+                    class="w-full px-4 py-2.5 rounded-xl border text-sm bg-transparent" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 2: SUMMARY -->
+          <div id="admin-panel-summary" class="admin-panel hidden rounded-3xl p-6 sm:p-8 border space-y-6">
+            <div>
+              <h2 class="text-xl font-bold mb-1">Professional Summary</h2>
+              <p class="text-xs opacity-70 mb-4">Write a compelling overview and highlight your top 3 core strengths.</p>
+              <label class="block text-xs font-semibold uppercase mb-1.5 opacity-80">Biography / Summary Paragraph</label>
+              <textarea id="edit-summary" rows="5" oninput="updateProfileField('summary', this.value)"
+                class="w-full px-4 py-3 rounded-xl border text-sm bg-transparent"></textarea>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold uppercase mb-2 opacity-80">Key Highlights (Comma Separated)</label>
+              <input type="text" id="edit-highlights" oninput="updateHighlights(this.value)"
+                placeholder="System Architecture, E-Commerce Operations, UI/UX Design"
+                class="w-full px-4 py-2.5 rounded-xl border text-sm bg-transparent" />
+            </div>
+          </div>
+
+          <!-- TAB 3: EXPERIENCE -->
+          <div id="admin-panel-experience" class="admin-panel hidden rounded-3xl p-6 sm:p-8 border space-y-6">
+            <div class="flex items-center justify-between">
+              <div>
+                <h2 class="text-xl font-bold">Manage Experience</h2>
+                <p class="text-xs opacity-70">Add or remove roles from your career timeline.</p>
+              </div>
+            </div>
+            <!-- Add Experience Form -->
+            <form onsubmit="addExperience(event)" class="p-5 rounded-2xl border bg-black/5 dark:bg-white/5 space-y-4">
+              <h3 class="text-sm font-bold flex items-center gap-1.5"><i data-lucide="plus-circle" class="w-4 h-4"></i> Add New Experience</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <input type="text" id="new-exp-role" required placeholder="Role (e.g. Operations Lead)" class="px-3.5 py-2.5 rounded-xl border text-sm bg-transparent" />
+                <input type="text" id="new-exp-company" required placeholder="Company Name" class="px-3.5 py-2.5 rounded-xl border text-sm bg-transparent" />
+                <input type="text" id="new-exp-duration" required placeholder="Duration (e.g. 2023 - Present)" class="px-3.5 py-2.5 rounded-xl border text-sm bg-transparent" />
+              </div>
+              <textarea id="new-exp-desc" rows="2" required placeholder="Key responsibilities and achievements..." class="w-full px-3.5 py-2.5 rounded-xl border text-sm bg-transparent"></textarea>
+              <button type="submit" class="px-5 py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-bold hover:bg-indigo-500 transition-all">
+                + Add Experience
+              </button>
+            </form>
+            <!-- Existing Experience List -->
+            <div id="admin-experience-list" class="space-y-3"></div>
+          </div>
+
+          <!-- TAB 4: SOFTWARES -->
+          <div id="admin-panel-softwares" class="admin-panel hidden rounded-3xl p-6 sm:p-8 border space-y-6">
+            <div>
+              <h2 class="text-xl font-bold">Manage Softwares & Tools</h2>
+              <p class="text-xs opacity-70">Showcase the software tools, platforms, and languages you master.</p>
+            </div>
+            <form onsubmit="addSoftware(event)" class="p-5 rounded-2xl border bg-black/5 dark:bg-white/5 space-y-4">
+              <h3 class="text-sm font-bold flex items-center gap-1.5"><i data-lucide="plus-circle" class="w-4 h-4"></i> Add Software / Tool</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <input type="text" id="new-soft-name" required placeholder="Software Name (e.g. Figma, SAP, React)" class="px-3.5 py-2.5 rounded-xl border text-sm bg-transparent" />
+                <input type="text" id="new-soft-category" required placeholder="Category (e.g. Design, ERP, Frontend)" class="px-3.5 py-2.5 rounded-xl border text-sm bg-transparent" />
+                <input type="number" id="new-soft-level" min="10" max="100" value="90" required placeholder="Proficiency % (10-100)" class="px-3.5 py-2.5 rounded-xl border text-sm bg-transparent" />
+              </div>
+              <button type="submit" class="px-5 py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-bold hover:bg-indigo-500 transition-all">
+                + Add Software
+              </button>
+            </form>
+            <div id="admin-softwares-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+          </div>
+
+          <!-- TAB 5: PROJECTS -->
+          <div id="admin-panel-projects" class="admin-panel hidden rounded-3xl p-6 sm:p-8 border space-y-6">
+            <div>
+              <h2 class="text-xl font-bold">Manage Projects</h2>
+              <p class="text-xs opacity-70">Highlight key technical or business projects with tags and links.</p>
+            </div>
+            <form onsubmit="addProject(event)" class="p-5 rounded-2xl border bg-black/5 dark:bg-white/5 space-y-4">
+              <h3 class="text-sm font-bold flex items-center gap-1.5"><i data-lucide="plus-circle" class="w-4 h-4"></i> Add New Project</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <input type="text" id="new-proj-title" required placeholder="Project Title" class="px-3.5 py-2.5 rounded-xl border text-sm bg-transparent" />
+                <input type="text" id="new-proj-tags" required placeholder="Tags (comma separated: React, Node, AWS)" class="px-3.5 py-2.5 rounded-xl border text-sm bg-transparent" />
+                <input type="url" id="new-proj-live" placeholder="Live Demo URL (optional)" class="px-3.5 py-2.5 rounded-xl border text-sm bg-transparent" />
+                <input type="url" id="new-proj-repo" placeholder="GitHub / Case Study URL (optional)" class="px-3.5 py-2.5 rounded-xl border text-sm bg-transparent" />
+              </div>
+              <textarea id="new-proj-desc" rows="2" required placeholder="Describe what problem this project solved..." class="w-full px-3.5 py-2.5 rounded-xl border text-sm bg-transparent"></textarea>
+              <button type="submit" class="px-5 py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-bold hover:bg-indigo-500 transition-all">
+                + Add Project
+              </button>
+            </form>
+            <div id="admin-projects-list" class="space-y-3"></div>
+          </div>
+
+          <!-- TAB 6: PORTFOLIO GALLERY -->
+          <div id="admin-panel-portfolio" class="admin-panel hidden rounded-3xl p-6 sm:p-8 border space-y-6">
+            <div>
+              <h2 class="text-xl font-bold">Manage Portfolio Showcase</h2>
+              <p class="text-xs opacity-70">Add visual showcase cards with category filtering and modal previews.</p>
+            </div>
+            <form onsubmit="addPortfolioItem(event)" class="p-5 rounded-2xl border bg-black/5 dark:bg-white/5 space-y-4">
+              <h3 class="text-sm font-bold flex items-center gap-1.5"><i data-lucide="plus-circle" class="w-4 h-4"></i> Add Portfolio Showcase Item</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <input type="text" id="new-port-title" required placeholder="Item Title" class="px-3.5 py-2.5 rounded-xl border text-sm bg-transparent" />
+                <input type="text" id="new-port-category" required placeholder="Category (e.g. Web App, Branding)" class="px-3.5 py-2.5 rounded-xl border text-sm bg-transparent" />
+                <input type="url" id="new-port-image" placeholder="Image URL (leave blank for auto-banner)" class="px-3.5 py-2.5 rounded-xl border text-sm bg-transparent" />
+              </div>
+              <textarea id="new-port-desc" rows="2" required placeholder="Detailed overview shown when clicked..." class="w-full px-3.5 py-2.5 rounded-xl border text-sm bg-transparent"></textarea>
+              <button type="submit" class="px-5 py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-bold hover:bg-indigo-500 transition-all">
+                + Add to Portfolio
+              </button>
+            </form>
+            <div id="admin-portfolio-list" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+          </div>
+
+          <!-- TAB 7: CONTACT INBOX -->
+          <div id="admin-panel-inbox" class="admin-panel hidden rounded-3xl p-6 sm:p-8 border space-y-6">
+            <div class="flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <h2 class="text-xl font-bold">Contact Us Inbox</h2>
+                <p class="text-xs opacity-70">Messages submitted via your Live Portfolio Contact form appear here immediately.</p>
+              </div>
+              <button onclick="markAllMessagesRead()" class="px-4 py-2 rounded-xl border text-xs font-semibold hover:opacity-80 transition-all">
+                Mark All as Read
+              </button>
+            </div>
+            <div id="admin-inbox-list" class="space-y-4"></div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: PORTFOLIO ITEM PREVIEW                                         -->
+  <!-- ===================================================================== -->
+  <div id="portfolio-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+    <div id="portfolio-modal-box" class="max-w-2xl w-full rounded-3xl border overflow-hidden shadow-2xl transform transition-all">
+      <div class="relative h-64 bg-slate-800">
+        <img id="modal-port-img" src="" alt="Preview" class="w-full h-full object-cover" />
+        <button onclick="closePortfolioModal()" class="absolute top-4 right-4 w-10 h-10 rounded-full bg-black/60 text-white flex items-center justify-center hover:bg-black transition-colors">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="p-6 sm:p-8">
+        <span id="modal-port-cat" class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-indigo-500/15 text-indigo-500 mb-2">Category</span>
+        <h3 id="modal-port-title" class="text-2xl font-extrabold mb-3">Title</h3>
+        <p id="modal-port-desc" class="text-sm sm:text-base opacity-85 leading-relaxed mb-6">Description</p>
+        <div class="flex justify-end">
+          <button onclick="closePortfolioModal()" class="px-5 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-500">
+            Close Preview
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: CONFIRM RESET DEMO DATA                                        -->
+  <!-- ===================================================================== -->
+  <div id="reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+    <div id="reset-modal-box" class="max-w-md w-full rounded-3xl border p-6 sm:p-8 shadow-2xl">
+      <div class="w-12 h-12 rounded-2xl bg-rose-500/15 text-rose-500 flex items-center justify-center mb-4">
+        <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+      </div>
+      <h3 class="text-xl font-bold mb-2">Reset to Default Demo Data?</h3>
+      <p class="text-sm opacity-80 mb-6">This will overwrite your custom edits and restore the original sample portfolio content. This action cannot be undone.</p>
+      <div class="flex items-center justify-end gap-3">
+        <button onclick="closeResetModal()" class="px-4 py-2.5 rounded-xl border text-sm font-semibold">Cancel</button>
+        <button onclick="confirmResetData()" class="px-5 py-2.5 rounded-xl bg-rose-600 text-white text-sm font-semibold hover:bg-rose-500">Yes, Reset Everything</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT: LINKED STATE ENGINE, THEMES & RENDERERS                   -->
+  <!-- ===================================================================== -->
+  <script>
+    const STORAGE_KEY = 'linked_portfolio_cms_v1';
+    // Paste your deployed Google Apps Script Web App URL between the quotes below.
+    const GOOGLE_SHEETS_API_URL = 'PASTE_YOUR_APPS_SCRIPT_WEB_APP_URL_HERE';
+
+    // Default Initial Portfolio Database
+    const DEFAULT_DATA = {
+      theme: 'light',
+      profile: {
+        name: 'Alex Mercer',
+        role: 'Full-Stack Product Engineer & Systems Architect',
+        tagline: 'Designing high-performance web applications, e-commerce ecosystems, and intuitive digital workflows.',
+        availability: 'Available for Freelance & Full-Time Roles',
+        expYears: '6+ Years Experience',
+        avatar: 'https://placehold.co/200x200/4f46e5/ffffff?text=AM',
+        location: 'Islamabad, Pakistan • Remote',
+        email: 'alex.mercer@example.com',
+        phone: '+92 300 1234567',
+        summary: 'Results-driven software engineer and digital product specialist with over 6 years of experience bridging technical architecture with clean user experience. Proven track record of building scalable web portals, automating inventory and operational workflows, and delivering polished client solutions on schedule.',
+        highlights: [
+          'End-to-End Web & CMS Architecture',
+          'E-Commerce & Operations Automation',
+          'Responsive UI/UX & Design Systems'
+        ]
+      },
+      experience: [
+        {
+          id: 'exp-1',
+          role: 'Lead Full-Stack Developer',
+          company: 'NexaCore Digital Solutions',
+          duration: '2023 – Present',
+          description: 'Architected client-facing web platforms and internal ERP dashboards, reducing manual order processing time by 45%.'
+        },
+        {
+          id: 'exp-2',
+          role: 'Frontend & E-Commerce Specialist',
+          company: 'Veloce Commerce Labs',
+          duration: '2020 – 2023',
+          description: 'Built high-converting storefronts, integrated payment gateways, and maintained real-time catalog synchronization across 12,000+ SKUs.'
+        },
+        {
+          id: 'exp-3',
+          role: 'Junior Web Developer',
+          company: 'PixelCraft Studio',
+          duration: '2018 – 2020',
+          description: 'Developed responsive corporate websites, interactive landing pages, and custom CMS templates for international clients.'
+        }
+      ],
+      softwares: [
+        { id: 'soft-1', name: 'JavaScript / TypeScript', category: 'Programming', level: 95 },
+        { id: 'soft-2', name: 'React & Next.js', category: 'Frontend Framework', level: 92 },
+        { id: 'soft-3', name: 'Node.js & REST APIs', category: 'Backend', level: 88 },
+        { id: 'soft-4', name: 'Figma & Adobe XD', category: 'UI/UX Design', level: 90 },
+        { id: 'soft-5', name: 'Shopify & WooCommerce', category: 'E-Commerce', level: 94 },
+        { id: 'soft-6', name: 'PostgreSQL & MongoDB', category: 'Database', level: 85 },
+        { id: 'soft-7', name: 'Git & Docker', category: 'DevOps', level: 84 },
+        { id: 'soft-8', name: 'Excel & PowerBI', category: 'Analytics', level: 89 }
+      ],
+      projects: [
+        {
+          id: 'proj-1',
+          title: 'OmniStock Inventory & Order Hub',
+          description: 'A unified real-time stock management web app connecting multi-warehouse barcodes with automated supplier restock alerts.',
+          tags: ['React', 'Node.js', 'PostgreSQL', 'Tailwind'],
+          liveUrl: 'https://example.com',
+          repoUrl: 'https://github.com'
+        },
+        {
+          id: 'proj-2',
+          title: 'SwiftCart Headless Storefront',
+          description: 'Ultra-fast mobile-first e-commerce storefront with instant search filtering, dynamic bundle builder, and one-click checkout.',
+          tags: ['TypeScript', 'Next.js', 'Stripe API'],
+          liveUrl: 'https://example.com',
+          repoUrl: 'https://github.com'
+        },
+        {
+          id: 'proj-3',
+          title: 'PulseMetrics Executive Dashboard',
+          description: 'Interactive KPI reporting portal visualizing revenue cohorts, customer retention, and fulfillment SLAs in real time.',
+          tags: ['JavaScript', 'D3.js', 'REST API'],
+          liveUrl: 'https://example.com',
+          repoUrl: ''
+        },
+        {
+          id: 'proj-4',
+          title: 'ClientFlow Proposal & CMS Portal',
+          description: 'Self-service client onboarding platform allowing agencies to publish interactive scopes, timelines, and live deliverables.',
+          tags: ['HTML5', 'Tailwind CSS', 'LocalStorage Engine'],
+          liveUrl: 'https://example.com',
+          repoUrl: 'https://github.com'
+        }
+      ],
+      portfolio: [
+        {
+          id: 'port-1',
+          title: 'FinTech Mobile Banking UI',
+          category: 'UI/UX Design',
+          image: 'https://placehold.co/600x400/4f46e5/ffffff?text=FinTech+Dashboard+UI',
+          description: 'Complete design system and interactive prototype for a modern personal wealth management application with dark mode support.'
+        },
+        {
+          id: 'port-2',
+          title: 'Hardware & Tech B2B Portal',
+          category: 'Web App',
+          image: 'https://placehold.co/600x400/059669/ffffff?text=B2B+Tech+Portal',
+          description: 'Custom enterprise procurement portal featuring bulk SKU ordering, tiered wholesale pricing, and automated PDF invoicing.'
+        },
+        {
+          id: 'port-3',
+          title: 'CloudOps Analytics Suite',
+          category: 'Web App',
+          image: 'https://placehold.co/600x400/0284c7/ffffff?text=CloudOps+Analytics',
+          description: 'Real-time server telemetry and cost-optimization dashboard engineered for high-traffic cloud deployments.'
+        },
+        {
+          id: 'port-4',
+          title: 'Aether Brand Identity & Guidelines',
+          category: 'Branding',
+          image: 'https://placehold.co/600x400/7c3aed/ffffff?text=Aether+Brand+System',
+          description: 'Visual identity, typography hierarchy, and digital asset kit crafted for an AI logistics startup.'
+        },
+        {
+          id: 'port-5',
+          title: 'Artisan Roasters E-Commerce',
+          category: 'E-Commerce',
+          image: 'https://placehold.co/600x400/d97706/ffffff?text=Artisan+Storefront',
+          description: 'Subscription-driven specialty coffee storefront with custom roast quiz and recurring delivery management.'
+        },
+        {
+          id: 'port-6',
+          title: 'MediCare Patient Scheduling App',
+          category: 'UI/UX Design',
+          image: 'https://placehold.co/600x400/e11d48/ffffff?text=MediCare+Booking+App',
+          description: 'Accessible appointment booking interface streamlining clinic check-ins and telehealth video consultations.'
+        }
+      ],
+      messages: [
+        {
+          id: 'msg-1',
+          name: 'Sarah Jenkins',
+          email: 'sarah.j@techventures.io',
+          subject: 'Custom Web Portal Consultation',
+          message: 'Hi Alex! We loved your portfolio and would like to discuss building a custom client portal for our Q3 product launch. Are you available next week?',
+          date: 'Dec 4, 2026 • 10:30 AM',
+          read: false
+        }
+      ]
+    };
+
+    // Theme Color Palettes
+    const THEMES = {
+      light: {
+        body: 'bg-slate-50 text-slate-900',
+        nav: 'bg-white/90 border-slate-200 text-slate-900',
+        card: 'bg-white border-slate-200/90',
+        border: 'border-slate-200',
+        accentBg: 'bg-indigo-600',
+        accentText: 'text-indigo-600',
+        pill: 'bg-indigo-50 border-indigo-200 text-indigo-700',
+        input: 'border-slate-300 focus:ring-indigo-500',
+        modal: 'bg-white border-slate-200 text-slate-900'
+      },
+      dark: {
+        body: 'bg-slate-950 text-slate-100',
+        nav: 'bg-slate-900/90 border-slate-800 text-slate-100',
+        card: 'bg-slate-900 border-slate-800',
+        border: 'border-slate-800',
+        accentBg: 'bg-indigo-500',
+        accentText: 'text-indigo-400',
+        pill: 'bg-indigo-500/10 border-indigo-500/30 text-indigo-300',
+        input: 'border-slate-700 focus:ring-indigo-500',
+        modal: 'bg-slate-900 border-slate-800 text-slate-100'
+      },
+      emerald: {
+        body: 'bg-emerald-950 text-emerald-50',
+        nav: 'bg-emerald-950/90 border-emerald-800/80 text-emerald-50',
+        card: 'bg-emerald-900/40 border-emerald-800/70',
+        border: 'border-emerald-800/70',
+        accentBg: 'bg-emerald-500',
+        accentText: 'text-emerald-400',
+        pill: 'bg-emerald-500/15 border-emerald-500/30 text-emerald-300',
+        input: 'border-emerald-700 focus:ring-emerald-400',
+        modal: 'bg-emerald-950 border-emerald-800 text-emerald-50'
+      },
+      royal: {
+        body: 'bg-slate-950 text-sky-50',
+        nav: 'bg-blue-950/90 border-blue-900 text-sky-50',
+        card: 'bg-blue-950/50 border-blue-900/80',
+        border: 'border-blue-900/80',
+        accentBg: 'bg-sky-500',
+        accentText: 'text-sky-400',
+        pill: 'bg-sky-500/15 border-sky-500/30 text-sky-300',
+        input: 'border-blue-800 focus:ring-sky-400',
+        modal: 'bg-blue-950 border-blue-800 text-sky-50'
+      }
+    };
+
+    // Application State
+    let appState = loadState();
+    let currentView = 'frontend';
+    let currentAdminTab = 'general';
+    let currentPortfolioFilter = 'All';
+
+    // Load from localStorage or initialize default
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          return JSON.parse(saved);
+        }
+      } catch (err) {
+        console.error('Error reading localStorage:', err);
+      }
+      return JSON.parse(JSON.stringify(DEFAULT_DATA));
+    }
+
+    // Save to localStorage and refresh UI
+    function saveState(showToastMsg = '') {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (err) {
+        console.error('Error saving to localStorage:', err);
+      }
+      renderAll();
+      if (showToastMsg) {
+        showToast(showToastMsg);
+      }
+    }
+
+    // Toast Feedback Helper
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const bgClass = type === 'error' ? 'bg-rose-600' : 'bg-slate-900 dark:bg-indigo-600';
+      toast.className = `${bgClass} text-white px-4 py-3 rounded-2xl shadow-xl text-xs sm:text-sm font-semibold flex items-center gap-2 transform transition-all duration-300 translate-y-2 opacity-0`;
+      toast.innerHTML = `<i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i> <span>${escapeHTML(message)}</span>`;
+      container.appendChild(toast);
+      lucide.createIcons();
+
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 2600);
+    }
+
+    // Escape HTML to prevent XSS
+    function escapeHTML(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // Switch between Live Frontend and Backend Admin
+    function switchView(view) {
+      currentView = view;
+      const frontendEl = document.getElementById('frontend-view');
+      const backendEl = document.getElementById('backend-view');
+      const navLinks = document.getElementById('frontend-nav-links');
+      const btnFront = document.getElementById('btn-mode-frontend');
+      const btnBack = document.getElementById('btn-mode-backend');
+      const t = THEMES[appState.theme] || THEMES.light;
+
+      if (view === 'frontend') {
+        frontendEl.classList.remove('hidden');
+        backendEl.classList.add('hidden');
+        navLinks.classList.remove('md:hidden');
+        navLinks.classList.add('md:flex');
+
+        btnFront.className = `flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-all text-white ${t.accentBg}`;
+        btnBack.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-all opacity-75 hover:opacity-100 relative';
+      } else {
+        frontendEl.classList.add('hidden');
+        backendEl.classList.remove('hidden');
+        navLinks.classList.add('md:hidden');
+        navLinks.classList.remove('md:flex');
+
+        btnBack.className = `flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-all text-white ${t.accentBg} relative`;
+        btnFront.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-all opacity-75 hover:opacity-100';
+        switchAdminTab(currentAdminTab);
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      lucide.createIcons();
+    }
+
+    // Switch Tabs inside Backend Admin
+    function switchAdminTab(tabName) {
+      currentAdminTab = tabName;
+      const t = THEMES[appState.theme] || THEMES.light;
+
+      document.querySelectorAll('.admin-panel').forEach(p => p.classList.add('hidden'));
+      const activePanel = document.getElementById(`admin-panel-${tabName}`);
+      if (activePanel) activePanel.classList.remove('hidden');
+
+      document.querySelectorAll('.admin-tab-btn').forEach(btn => {
+        btn.className = 'admin-tab-btn w-full flex items-center justify-between px-4 py-3 rounded-2xl text-sm font-semibold transition-all opacity-75 hover:opacity-100';
+      });
+      const activeBtn = document.getElementById(`tab-btn-${tabName}`);
+      if (activeBtn) {
+        activeBtn.className = `admin-tab-btn w-full flex items-center justify-between px-4 py-3 rounded-2xl text-sm font-semibold transition-all text-white shadow-sm ${t.accentBg}`;
+      }
+      lucide.createIcons();
+    }
+
+    // Change Active Theme
+    function changeTheme(themeKey) {
+      if (!THEMES[themeKey]) return;
+      appState.theme = themeKey;
+      saveState(`Theme switched to ${themeKey.toUpperCase()}`);
+    }
+
+    // Apply Theme Styling across DOM
+    function applyThemeStyles() {
+      const t = THEMES[appState.theme] || THEMES.light;
+      document.body.className = `font-sans antialiased transition-colors duration-300 ${t.body}`;
+
+      const navbar = document.getElementById('navbar');
+      navbar.className = `sticky top-0 z-40 border-b backdrop-blur-md transition-colors duration-300 ${t.nav}`;
+
+      document.getElementById('brand-badge').className = `w-9 h-9 rounded-xl flex items-center justify-center font-bold text-white shadow-sm ${t.accentBg}`;
+      document.getElementById('quick-theme-select').value = appState.theme;
+      document.getElementById('quick-theme-select').className = `text-xs sm:text-sm rounded-xl px-2.5 py-2 border font-medium cursor-pointer focus:outline-none bg-transparent ${t.border}`;
+      document.getElementById('mode-switcher').className = `flex items-center p-1 rounded-xl border text-xs sm:text-sm font-semibold ${t.border}`;
+
+      document.getElementById('hero-pill').className = `inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold mb-6 border ${t.pill}`;
+      document.getElementById('hero-cta-primary').className = `px-6 py-3.5 rounded-xl font-semibold text-white shadow-lg hover:opacity-95 transition-all flex items-center gap-2 ${t.accentBg}`;
+      document.getElementById('hero-cta-secondary').className = `px-6 py-3.5 rounded-xl font-semibold border hover:opacity-80 transition-all flex items-center gap-2 ${t.border}`;
+      document.getElementById('contact-submit-btn').className = `px-7 py-3.5 rounded-xl font-semibold text-white shadow-md hover:opacity-95 transition-all flex items-center gap-2 ${t.accentBg}`;
+
+      // Style major cards & sections
+      ['hero', 'summary', 'experience', 'softwares', 'projects', 'portfolio'].forEach(sec => {
+        const el = document.getElementById(sec);
+        if (el) el.className = `py-16 sm:py-20 px-4 sm:px-6 lg:px-8 border-b ${t.border}`;
+      });
+
+      ['hero-card', 'summary-card', 'contact-details-card', 'contact-form'].forEach(cardId => {
+        const el = document.getElementById(cardId);
+        if (el) {
+          el.classList.remove('bg-white', 'bg-slate-900', 'bg-emerald-900/40', 'bg-blue-950/50', 'border-slate-200', 'border-slate-200/90', 'border-slate-800', 'border-emerald-800/70', 'border-blue-900/80');
+          t.card.split(' ').forEach(cls => el.classList.add(cls));
+        }
+      });
+
+      // Style Admin Panels & Modals
+      document.querySelectorAll('.admin-panel, #backend-view > div > div:first-child, aside > div').forEach(box => {
+        box.classList.remove('bg-white', 'bg-slate-900', 'bg-emerald-900/40', 'bg-blue-950/50', 'border-slate-200', 'border-slate-200/90', 'border-slate-800', 'border-emerald-800/70', 'border-blue-900/80');
+        t.card.split(' ').forEach(cls => box.classList.add(cls));
+      });
+
+      ['portfolio-modal-box', 'reset-modal-box'].forEach(mId => {
+        const m = document.getElementById(mId);
+        if (m) m.className = `max-w-2xl w-full rounded-3xl border overflow-hidden shadow-2xl transform transition-all ${t.modal} ${mId === 'reset-modal-box' ? 'max-w-md p-6 sm:p-8' : ''}`;
+      });
+
+      // Highlight selected theme card in admin
+      document.querySelectorAll('.theme-card-btn').forEach(btn => {
+        const isSelected = btn.getAttribute('data-theme-choice') === appState.theme;
+        btn.className = `theme-card-btn p-4 rounded-2xl border text-left transition-all ${isSelected ? `ring-2 ring-indigo-500 ${t.border}` : `opacity-75 hover:opacity-100 ${t.border}`}`;
+      });
+
+      // Refresh mode switcher active button color
+      const btnFront = document.getElementById('btn-mode-frontend');
+      const btnBack = document.getElementById('btn-mode-backend');
+      if (currentView === 'frontend') {
+        btnFront.className = `flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-all text-white ${t.accentBg}`;
+      } else {
+        btnBack.className = `flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-all text-white ${t.accentBg} relative`;
+      }
+    }
+
+    // Render Everything (Frontend + Admin Forms/Lists)
+    function renderAll() {
+      applyThemeStyles();
+      const p = appState.profile;
+      const t = THEMES[appState.theme] || THEMES.light;
+
+      // 1. Navbar & Hero
+      const initial = (p.name || 'A').trim().charAt(0).toUpperCase();
+      document.getElementById('brand-badge').textContent = initial;
+      document.getElementById('nav-brand-name').textContent = p.name;
+      document.getElementById('hero-name').textContent = p.name;
+      document.getElementById('hero-card-name').textContent = p.name;
+      document.getElementById('footer-name').textContent = p.name;
+      document.getElementById('hero-role').textContent = p.role;
+      document.getElementById('hero-tagline').textContent = p.tagline;
+      document.getElementById('hero-availability').textContent = p.availability;
+      document.getElementById('hero-card-exp-years').textContent = p.expYears;
+      document.getElementById('hero-avatar').src = p.avatar || 'https://placehold.co/200x200/4f46e5/ffffff?text=' + initial;
+      document.getElementById('hero-location').innerHTML = `<i data-lucide="map-pin" class="w-3.5 h-3.5"></i> ${escapeHTML(p.location)}`;
+
+      // Hero Stats
+      document.getElementById('stat-projects').textContent = appState.projects.length;
+      document.getElementById('stat-softwares').textContent = appState.softwares.length;
+      document.getElementById('stat-portfolio').textContent = appState.portfolio.length;
+
+      // 2. Summary
+      document.getElementById('summary-text').textContent = p.summary;
+      const highlightsEl = document.getElementById('summary-highlights');
+      highlightsEl.innerHTML = (p.highlights || []).map(item => `
+        <div class="flex items-center gap-3 p-4 rounded-2xl border ${t.border} bg-black/5 dark:bg-white/5">
+          <div class="w-8 h-8 rounded-xl flex items-center justify-center text-white shrink-0 ${t.accentBg}">
+            <i data-lucide="check" class="w-4 h-4"></i>
+          </div>
+          <span class="font-semibold text-sm">${escapeHTML(item)}</span>
+        </div>
+      `).join('');
+
+      // 3. Experience
+      const expEl = document.getElementById('experience-list');
+      expEl.innerHTML = appState.experience.length ? appState.experience.map(exp => `
+        <div class="rounded-3xl p-6 sm:p-8 border ${t.card} transition-all hover:shadow-md">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+            <div>
+              <h3 class="text-lg sm:text-xl font-bold">${escapeHTML(exp.role)}</h3>
+              <p class="text-sm font-semibold ${t.accentText}">${escapeHTML(exp.company)}</p>
+            </div>
+            <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold border ${t.pill} self-start">
+              <i data-lucide="calendar" class="w-3.5 h-3.5"></i> ${escapeHTML(exp.duration)}
+            </span>
+          </div>
+          <p class="text-sm sm:text-base opacity-80 leading-relaxed">${escapeHTML(exp.description)}</p>
+        </div>
+      `).join('') : `<p class="opacity-60 text-sm">No experience added yet. Add roles in Backend Admin.</p>`;
+
+      // 4. Softwares
+      const softEl = document.getElementById('softwares-grid');
+      softEl.innerHTML = appState.softwares.map(soft => `
+        <div class="rounded-2xl p-5 border ${t.card} flex flex-col justify-between gap-3">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider opacity-60">${escapeHTML(soft.category)}</span>
+              <h3 class="font-bold text-base mt-0.5">${escapeHTML(soft.name)}</h3>
+            </div>
+            <span class="text-xs font-extrabold px-2.5 py-1 rounded-lg ${t.pill}">${soft.level}%</span>
+          </div>
+          <div class="w-full h-2 rounded-full bg-black/10 dark:bg-white/10 overflow-hidden">
+            <div class="h-full rounded-full ${t.accentBg}" style="width: ${Math.min(100, Math.max(5, soft.level))}%"></div>
+          </div>
+        </div>
+      `).join('');
+
+      // 5. Projects
+      const projEl = document.getElementById('projects-grid');
+      projEl.innerHTML = appState.projects.map(proj => `
+        <div class="rounded-3xl p-6 sm:p-8 border ${t.card} flex flex-col justify-between gap-6 transition-all hover:shadow-lg">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <div class="w-11 h-11 rounded-2xl flex items-center justify-center text-white ${t.accentBg}">
+                <i data-lucide="layers" class="w-5 h-5"></i>
+              </div>
+              <div class="flex items-center gap-2">
+                ${proj.repoUrl ? `<a href="${escapeHTML(proj.repoUrl)}" target="_blank" rel="noopener" class="p-2.5 rounded-xl border ${t.border} hover:opacity-75 transition-opacity" title="Source Code"><i data-lucide="github" class="w-4 h-4"></i></a>` : ''}
+                ${proj.liveUrl ? `<a href="${escapeHTML(proj.liveUrl)}" target="_blank" rel="noopener" class="p-2.5 rounded-xl border ${t.border} hover:opacity-75 transition-opacity" title="Live Demo"><i data-lucide="external-link" class="w-4 h-4"></i></a>` : ''}
+              </div>
+            </div>
+            <h3 class="text-xl font-bold mb-2">${escapeHTML(proj.title)}</h3>
+            <p class="text-sm opacity-80 leading-relaxed">${escapeHTML(proj.description)}</p>
+          </div>
+          <div class="flex flex-wrap gap-2 pt-2">
+            ${(proj.tags || []).map(tag => `<span class="px-3 py-1 rounded-lg text-xs font-semibold border ${t.border} bg-black/5 dark:bg-white/5">${escapeHTML(tag)}</span>`).join('')}
+          </div>
+        </div>
+      `).join('');
+
+      // 6. Portfolio Showcase & Category Filters
+      const categories = ['All', ...new Set(appState.portfolio.map(item => item.category))];
+      if (!categories.includes(currentPortfolioFilter)) currentPortfolioFilter = 'All';
+
+      const filtersEl = document.getElementById('portfolio-filters');
+      filtersEl.innerHTML = categories.map(cat => {
+        const active = cat === currentPortfolioFilter;
+        return `<button onclick="setPortfolioFilter('${escapeHTML(cat)}')"
+          class="px-4 py-2 rounded-xl text-xs font-bold border transition-all ${active ? `text-white ${t.accentBg} border-transparent` : `${t.border} opacity-75 hover:opacity-100`}">
+          ${escapeHTML(cat)}
+        </button>`;
+      }).join('');
+
+      const filteredPort = currentPortfolioFilter === 'All'
+        ? appState.portfolio
+        : appState.portfolio.filter(i => i.category === currentPortfolioFilter);
+
+      const portEl = document.getElementById('portfolio-grid');
+      portEl.innerHTML = filteredPort.map(item => `
+        <div onclick="openPortfolioModal('${item.id}')" class="group cursor-pointer rounded-3xl border overflow-hidden ${t.card} transition-all hover:-translate-y-1 hover:shadow-xl">
+          <div class="relative h-52 overflow-hidden bg-slate-800">
+            <img src="${escapeHTML(item.image)}"
+              onerror="this.src='https://placehold.co/600x400/4f46e5/ffffff?text=${encodeURIComponent(item.title)}'"
+              alt="${escapeHTML(item.title)}" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
+            <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-4">
+              <span class="text-white text-xs font-bold flex items-center gap-1.5">
+                <i data-lucide="maximize-2" class="w-3.5 h-3.5"></i> Click to Preview
+              </span>
+            </div>
+          </div>
+          <div class="p-5">
+            <span class="text-[11px] font-bold uppercase tracking-wider ${t.accentText}">${escapeHTML(item.category)}</span>
+            <h3 class="font-bold text-lg mt-1 group-hover:opacity-80">${escapeHTML(item.title)}</h3>
+            <p class="text-xs opacity-75 line-clamp-2 mt-1.5">${escapeHTML(item.description)}</p>
+          </div>
+        </div>
+      `).join('');
+
+      // 7. Contact Section Display
+      document.getElementById('contact-display-email').textContent = p.email;
+      document.getElementById('contact-display-phone').textContent = p.phone;
+      document.getElementById('contact-display-location').textContent = p.location;
+
+      // 8. Sync Admin Forms & Lists
+      syncAdminInputs();
+      renderAdminLists();
+
+      // Unread Messages Badge
+      const unreadCount = appState.messages.filter(m => !m.read).length;
+      const badge = document.getElementById('unread-badge');
+      const inboxCountBadge = document.getElementById('count-badge-inbox');
+      if (unreadCount > 0) {
+        badge.textContent = unreadCount;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+      inboxCountBadge.textContent = appState.messages.length;
+
+      lucide.createIcons();
+    }
+
+    // Populate Backend Admin Form Inputs with current State
+    function syncAdminInputs() {
+      const p = appState.profile;
+      document.getElementById('edit-name').value = p.name || '';
+      document.getElementById('edit-role').value = p.role || '';
+      document.getElementById('edit-tagline').value = p.tagline || '';
+      document.getElementById('edit-availability').value = p.availability || '';
+      document.getElementById('edit-expYears').value = p.expYears || '';
+      document.getElementById('edit-avatar').value = p.avatar || '';
+      document.getElementById('edit-location').value = p.location || '';
+      document.getElementById('edit-email').value = p.email || '';
+      document.getElementById('edit-phone').value = p.phone || '';
+      document.getElementById('edit-summary').value = p.summary || '';
+      document.getElementById('edit-highlights').value = (p.highlights || []).join(', ');
+
+      document.getElementById('count-badge-exp').textContent = appState.experience.length;
+      document.getElementById('count-badge-soft').textContent = appState.softwares.length;
+      document.getElementById('count-badge-proj').textContent = appState.projects.length;
+      document.getElementById('count-badge-port').textContent = appState.portfolio.length;
+    }
+
+    // Render Editable Lists in Backend Admin
+    function renderAdminLists() {
+      const t = THEMES[appState.theme] || THEMES.light;
+
+      // Admin Experience List
+      document.getElementById('admin-experience-list').innerHTML = appState.experience.map(exp => `
+        <div class="p-4 rounded-2xl border ${t.border} flex items-start justify-between gap-4">
+          <div>
+            <div class="font-bold text-sm">${escapeHTML(exp.role)} <span class="opacity-60 font-normal">at ${escapeHTML(exp.company)}</span></div>
+            <div class="text-xs opacity-65 mb-1">${escapeHTML(exp.duration)}</div>
+            <p class="text-xs opacity-80">${escapeHTML(exp.description)}</p>
+          </div>
+          <button onclick="deleteItem('experience', '${exp.id}')" class="p-2 rounded-xl text-rose-500 hover:bg-rose-500/10 shrink-0" title="Delete">
+            <i data-lucide="trash-2" class="w-4 h-4"></i>
+          </button>
+        </div>
+      `).join('');
+
+      // Admin Softwares List
+      document.getElementById('admin-softwares-list').innerHTML = appState.softwares.map(soft => `
+        <div class="p-3.5 rounded-2xl border ${t.border} flex items-center justify-between gap-3">
+          <div>
+            <div class="font-bold text-sm">${escapeHTML(soft.name)}</div>
+            <div class="text-xs opacity-65">${escapeHTML(soft.category)} • ${soft.level}%</div>
+          </div>
+          <button onclick="deleteItem('softwares', '${soft.id}')" class="p-2 rounded-xl text-rose-500 hover:bg-rose-500/10" title="Delete">
+            <i data-lucide="trash-2" class="w-4 h-4"></i>
+          </button>
+        </div>
+      `).join('');
+
+      // Admin Projects List
+      document.getElementById('admin-projects-list').innerHTML = appState.projects.map(proj => `
+        <div class="p-4 rounded-2xl border ${t.border} flex items-start justify-between gap-4">
+          <div>
+            <div class="font-bold text-sm">${escapeHTML(proj.title)}</div>
+            <p class="text-xs opacity-75 mt-1">${escapeHTML(proj.description)}</p>
+            <div class="flex flex-wrap gap-1.5 mt-2">
+              ${(proj.tags || []).map(tag => `<span class="text-[10px] px-2 py-0.5 rounded bg-black/10 dark:bg-white/10 font-semibold">${escapeHTML(tag)}</span>`).join('')}
+            </div>
+          </div>
+          <button onclick="deleteItem('projects', '${proj.id}')" class="p-2 rounded-xl text-rose-500 hover:bg-rose-500/10 shrink-0" title="Delete">
+            <i data-lucide="trash-2" class="w-4 h-4"></i>
+          </button>
+        </div>
+      `).join('');
+
+      // Admin Portfolio List
+      document.getElementById('admin-portfolio-list').innerHTML = appState.portfolio.map(item => `
+        <div class="p-3.5 rounded-2xl border ${t.border} flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <img src="${escapeHTML(item.image)}" class="w-12 h-12 rounded-xl object-cover shrink-0" />
+            <div class="truncate">
+              <div class="font-bold text-sm truncate">${escapeHTML(item.title)}</div>
+              <div class="text-xs opacity-65">${escapeHTML(item.category)}</div>
+            </div>
+          </div>
+          <button onclick="deleteItem('portfolio', '${item.id}')" class="p-2 rounded-xl text-rose-500 hover:bg-rose-500/10 shrink-0" title="Delete">
+            <i data-lucide="trash-2" class="w-4 h-4"></i>
+          </button>
+        </div>
+      `).join('');
+
+      // Admin Contact Inbox List
+      const inboxEl = document.getElementById('admin-inbox-list');
+      inboxEl.innerHTML = appState.messages.length ? appState.messages.map(msg => `
+        <div class="p-5 rounded-2xl border ${msg.read ? t.border : 'border-indigo-500 ring-1 ring-indigo-500/30'} space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              ${!msg.read ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-600 text-white">NEW</span>` : ''}
+              <span class="font-bold text-sm">${escapeHTML(msg.name)}</span>
+              <span class="text-xs opacity-65">&lt;${escapeHTML(msg.email)}&gt;</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-[11px] opacity-60">${escapeHTML(msg.date)}</span>
+              ${!msg.read ? `<button onclick="markMessageRead('${msg.id}')" class="text-xs font-semibold text-indigo-500 hover:underline">Mark Read</button>` : ''}
+              <button onclick="deleteItem('messages', '${msg.id}')" class="p-1.5 rounded-lg text-rose-500 hover:bg-rose-500/10" title="Delete Message">
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+          <div class="text-xs font-bold opacity-90">Subject: ${escapeHTML(msg.subject)}</div>
+          <p class="text-sm opacity-80 leading-relaxed pt-1">${escapeHTML(msg.message)}</p>
+        </div>
+      `).join('') : `<div class="text-center py-10 opacity-60 text-sm">No messages yet. Try sending one from the Live Portfolio Contact form!</div>`;
+    }
+
+    // Backend Mutation Handlers
+    function updateProfileField(field, value) {
+      appState.profile[field] = value;
+      saveState();
+    }
+
+    function updateHighlights(csv) {
+      appState.profile.highlights = csv.split(',').map(s => s.trim()).filter(Boolean);
+      saveState();
+    }
+
+    function addExperience(e) {
+      e.preventDefault();
+      appState.experience.unshift({
+        id: 'exp-' + Date.now(),
+        role: document.getElementById('new-exp-role').value.trim(),
+        company: document.getElementById('new-exp-company').value.trim(),
+        duration: document.getElementById('new-exp-duration').value.trim(),
+        description: document.getElementById('new-exp-desc').value.trim()
+      });
+      e.target.reset();
+      saveState('Experience added to portfolio!');
+    }
+
+    function addSoftware(e) {
+      e.preventDefault();
+      appState.softwares.push({
+        id: 'soft-' + Date.now(),
+        name: document.getElementById('new-soft-name').value.trim(),
+        category: document.getElementById('new-soft-category').value.trim(),
+        level: parseInt(document.getElementById('new-soft-level').value, 10) || 85
+      });
+      e.target.reset();
+      saveState('Software skill added!');
+    }
+
+    function addProject(e) {
+      e.preventDefault();
+      const rawTags = document.getElementById('new-proj-tags').value;
+      appState.projects.unshift({
+        id: 'proj-' + Date.now(),
+        title: document.getElementById('new-proj-title').value.trim(),
+        description: document.getElementById('new-proj-desc').value.trim(),
+        tags: rawTags.split(',').map(s => s.trim()).filter(Boolean),
+        liveUrl: document.getElementById('new-proj-live').value.trim(),
+        repoUrl: document.getElementById('new-proj-repo').value.trim()
+      });
+      e.target.reset();
+      saveState('Project published!');
+    }
+
+    function addPortfolioItem(e) {
+      e.preventDefault();
+      const title = document.getElementById('new-port-title').value.trim();
+      const imgInput = document.getElementById('new-port-image').value.trim();
+      appState.portfolio.unshift({
+        id: 'port-' + Date.now(),
+        title: title,
+        category: document.getElementById('new-port-category').value.trim(),
+        image: imgInput || `https://placehold.co/600x400/4f46e5/ffffff?text=${encodeURIComponent(title)}`,
+        description: document.getElementById('new-port-desc').value.trim()
+      });
+      e.target.reset();
+      saveState('Portfolio item added!');
+    }
+
+    function deleteItem(collection, id) {
+      appState[collection] = appState[collection].filter(item => item.id !== id);
+      saveState('Item removed');
+    }
+
+    // Contact form -> Google Sheets contact inbox
+    function handleContactSubmit(e) {
+      e.preventDefault();
+      if (!GOOGLE_SHEETS_API_URL || GOOGLE_SHEETS_API_URL.includes('PASTE_YOUR')) {
+        showToast('Website setup is not finished yet. Please try again later.', 'error');
+        return;
+      }
+      const payload = {
+        name: document.getElementById('contact-name').value.trim(),
+        email: document.getElementById('contact-email').value.trim(),
+        subject: document.getElementById('contact-subject').value.trim(),
+        message: document.getElementById('contact-message').value.trim()
+      };
+      fetch(GOOGLE_SHEETS_API_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'contact', ...payload })
+      }).then(() => {
+        e.target.reset();
+        showToast('Thank you! Your message has been submitted.');
+      }).catch(() => {
+        showToast('Could not send your message. Please try again.', 'error');
+      });
+    }
+
+    function markMessageRead(id) {
+      const msg = appState.messages.find(m => m.id === id);
+      if (msg) msg.read = true;
+      saveState();
+    }
+
+    function markAllMessagesRead() {
+      appState.messages.forEach(m => m.read = true);
+      saveState('All messages marked as read');
+    }
+
+    // Portfolio Filter & Modal Preview
+    function setPortfolioFilter(category) {
+      currentPortfolioFilter = category;
+      renderAll();
+    }
+
+    function openPortfolioModal(id) {
+      const item = appState.portfolio.find(p => p.id === id);
+      if (!item) return;
+      document.getElementById('modal-port-img').src = item.image;
+      document.getElementById('modal-port-cat').textContent = item.category;
+      document.getElementById('modal-port-title').textContent = item.title;
+      document.getElementById('modal-port-desc').textContent = item.description;
+
+      const modal = document.getElementById('portfolio-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function closePortfolioModal() {
+      const modal = document.getElementById('portfolio-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // Export / Import / Reset Data
+    function exportDataJSON() {
+      const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${(appState.profile.name || 'portfolio').toLowerCase().replace(/\s+/g, '-')}-backup.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Portfolio JSON exported!');
+    }
+
+    function importDataJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (parsed && parsed.profile) {
+            appState = parsed;
+            saveState('Portfolio JSON imported successfully!');
+          } else {
+            showToast('Invalid portfolio JSON format', 'error');
+          }
+        } catch (err) {
+          showToast('Could not parse JSON file', 'error');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function openResetModal() {
+      const m = document.getElementById('reset-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function closeResetModal() {
+      const m = document.getElementById('reset-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function confirmResetData() {
+      appState = JSON.parse(JSON.stringify(DEFAULT_DATA));
+      closeResetModal();
+      saveState('Portfolio reset to default demo data!');
+    }
+
+    // Load the latest public portfolio data from Google Sheets (JSONP avoids browser CORS issues).
+    function loadPublishedPortfolio() {
+      return new Promise((resolve) => {
+        if (!GOOGLE_SHEETS_API_URL || GOOGLE_SHEETS_API_URL.includes('PASTE_YOUR')) {
+          resolve(false);
+          return;
+        }
+        const callbackName = 'portfolioSheetCallback_' + Date.now();
+        const script = document.createElement('script');
+        const cleanup = () => {
+          try { delete window[callbackName]; } catch (_) { window[callbackName] = undefined; }
+          script.remove();
+        };
+        const timeout = setTimeout(() => { cleanup(); resolve(false); }, 12000);
+        window[callbackName] = (data) => {
+          clearTimeout(timeout);
+          cleanup();
+          if (data && data.ok && data.content && data.content.profile) {
+            appState = { ...DEFAULT_DATA, ...data.content, messages: [] };
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch (_) {}
+            resolve(true);
+          } else {
+            resolve(false);
+          }
+        };
+        script.onerror = () => {
+          clearTimeout(timeout);
+          cleanup();
+          resolve(false);
+        };
+        script.src = GOOGLE_SHEETS_API_URL + (GOOGLE_SHEETS_API_URL.includes('?') ? '&' : '?') +
+          'callback=' + encodeURIComponent(callbackName) + '&_=' + Date.now();
+        document.head.appendChild(script);
+      });
+    }
+
+    // Initialize Application on Load
+    window.addEventListener('DOMContentLoaded', async () => {
+      document.getElementById('footer-year').textContent = new Date().getFullYear();
+      const loaded = await loadPublishedPortfolio();
+      renderAll();
+      switchView('frontend');
+      if (!loaded && GOOGLE_SHEETS_API_URL && !GOOGLE_SHEETS_API_URL.includes('PASTE_YOUR')) {
+        showToast('Showing saved sample data; check the Google Sheets connection.', 'error');
+      }
+    });
+  </script>
+</body>
+</html>
