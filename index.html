@@ -27,6 +27,188 @@
   <style>
     /* Portfolio content is managed in Google Sheets. Hide the old local-only admin panel. */
     #mode-switcher, #backend-view, [onclick="switchView('backend')"] { display: none !important; }
+ 
+/* ===== PROFESSIONAL HEADER & HERO REDESIGN ===== */
+
+#navbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: 0 4px 24px rgba(15, 23, 42, 0.06);
+}
+
+#navbar > div {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding-top: 14px;
+  padding-bottom: 14px;
+}
+
+#brand-badge {
+  width: 42px !important;
+  height: 42px !important;
+  border-radius: 13px !important;
+  font-size: 17px;
+  box-shadow: 0 5px 14px rgba(79, 70, 229, 0.2);
+}
+
+#nav-brand-name {
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+
+#frontend-nav-links {
+  gap: 25px !important;
+}
+
+#frontend-nav-links a {
+  position: relative;
+  padding: 9px 0;
+  font-size: 13px;
+  font-weight: 600;
+  opacity: 0.75;
+  transition: all 0.2s ease;
+}
+
+#frontend-nav-links a:hover {
+  opacity: 1;
+}
+
+#frontend-nav-links a::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 2px;
+  width: 0;
+  height: 2px;
+  border-radius: 5px;
+  background: currentColor;
+  transition: width 0.2s ease;
+}
+
+#frontend-nav-links a:hover::after {
+  width: 100%;
+}
+
+#quick-theme-select {
+  border-radius: 10px !important;
+  padding: 9px 12px !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  outline: none;
+}
+
+/* Hero section */
+#hero {
+  padding-top: 95px !important;
+  padding-bottom: 95px !important;
+  background-image: linear-gradient(
+    135deg,
+    rgba(99, 102, 241, 0.045),
+    transparent 55%,
+    rgba(14, 165, 233, 0.04)
+  );
+}
+
+#hero > div {
+  max-width: 1240px;
+  gap: 75px !important;
+}
+
+#hero-pill {
+  padding: 9px 15px !important;
+  border-radius: 30px !important;
+  font-size: 11px !important;
+  letter-spacing: 0.3px;
+  margin-bottom: 25px !important;
+}
+
+#hero-name {
+  font-size: clamp(38px, 5vw, 64px) !important;
+  line-height: 1.08 !important;
+  letter-spacing: -2px !important;
+  margin-bottom: 18px !important;
+}
+
+#hero-role {
+  font-size: clamp(19px, 2.2vw, 25px) !important;
+  line-height: 1.4;
+  margin-bottom: 18px !important;
+}
+
+#hero-tagline {
+  max-width: 620px;
+  font-size: 16px !important;
+  line-height: 1.85 !important;
+  margin-bottom: 30px !important;
+}
+
+#hero-cta-primary,
+#hero-cta-secondary {
+  padding: 14px 22px !important;
+  border-radius: 12px !important;
+  font-size: 13px !important;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+#hero-cta-primary:hover,
+#hero-cta-secondary:hover {
+  transform: translateY(-2px);
+}
+
+/* Profile card */
+#hero-card {
+  border-radius: 25px !important;
+  padding: 30px !important;
+  box-shadow: 0 20px 55px rgba(15, 23, 42, 0.09) !important;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+#hero-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 25px 65px rgba(15, 23, 42, 0.13) !important;
+}
+
+#hero-avatar {
+  width: 78px !important;
+  height: 78px !important;
+  border-radius: 19px !important;
+}
+
+/* Responsive adjustments */
+@media (max-width: 1024px) {
+  #hero > div {
+    gap: 45px !important;
+  }
+}
+
+@media (max-width: 767px) {
+  #navbar > div {
+    padding-top: 11px;
+    padding-bottom: 11px;
+  }
+
+  #hero {
+    padding-top: 65px !important;
+    padding-bottom: 65px !important;
+  }
+
+  #hero-name {
+    letter-spacing: -1.3px !important;
+  }
+
+  #hero-card {
+    padding: 22px !important;
+  }
+
+  #frontend-nav-links {
+    overflow-x: auto;
+  }
+}
+
   </style>
 
 </head>
